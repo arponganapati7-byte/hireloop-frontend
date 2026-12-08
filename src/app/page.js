@@ -1,4 +1,5 @@
 
+import FeaturedJobs from "@/components/home/FeaturedJobs";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -55,10 +56,30 @@ export default function Home() {
           </Link>
 
           <div className="hidden items-center gap-9 text-sm text-[#C9C2E3] md:flex">
-            <Link href="/" className="text-white">Home</Link>
-            <Link href="/jobs" className="transition hover:text-white">Find Jobs</Link>
-            <Link href="/about" className="transition hover:text-white">About Us</Link>
-            <Link href="/how-it-works" className="transition hover:text-white">How It Works</Link>
+            <Link href="/" className="text-white">
+              Home
+            </Link>
+
+            <Link
+              href="/jobs"
+              className="transition hover:text-white"
+            >
+              Find Jobs
+            </Link>
+
+            <Link
+              href="/about"
+              className="transition hover:text-white"
+            >
+              About Us
+            </Link>
+
+            <Link
+              href="/how-it-works"
+              className="transition hover:text-white"
+            >
+              How It Works
+            </Link>
           </div>
 
           <div className="flex items-center gap-3">
@@ -106,10 +127,15 @@ export default function Home() {
 
             <div className="flex items-center gap-3 rounded-xl px-4 py-3 text-left">
               <Search size={20} className="shrink-0 text-[#A99AE2]" />
+
               <div className="min-w-0 flex-1">
-                <label htmlFor="job-search" className="mb-1 block text-xs text-[#A9A3BD]">
+                <label
+                  htmlFor="job-search"
+                  className="mb-1 block text-xs text-[#A9A3BD]"
+                >
                   What are you looking for?
                 </label>
+
                 <input
                   id="job-search"
                   type="text"
@@ -121,10 +147,15 @@ export default function Home() {
 
             <div className="flex items-center gap-3 rounded-xl px-4 py-3 text-left">
               <MapPin size={20} className="shrink-0 text-[#A99AE2]" />
+
               <div className="min-w-0 flex-1">
-                <label htmlFor="job-location" className="mb-1 block text-xs text-[#A9A3BD]">
+                <label
+                  htmlFor="job-location"
+                  className="mb-1 block text-xs text-[#A9A3BD]"
+                >
                   Location
                 </label>
+
                 <input
                   id="job-location"
                   type="text"
@@ -148,6 +179,9 @@ export default function Home() {
           </p>
         </div>
       </section>
+
+      {/* Featured Jobs */}
+      <FeaturedJobs />
 
       {/* Audience section */}
       <section className="relative z-10 border-t border-white/[0.07] bg-gradient-to-b from-[#17112B] to-[#0E0B1D] px-5 py-20 sm:px-8 lg:px-16 lg:py-28">
@@ -206,7 +240,10 @@ export default function Home() {
       {/* Footer */}
       <footer className="relative z-10 border-t border-white/[0.07] px-5 py-8 sm:px-8 lg:px-16">
         <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-4 text-sm text-[#77718D] sm:flex-row">
-          <p>© {new Date().getFullYear()} HireLoop. All rights reserved.</p>
+          <p>
+            © {new Date().getFullYear()} HireLoop. All rights reserved.
+          </p>
+
           <p>Connecting people with opportunities.</p>
         </div>
       </footer>
