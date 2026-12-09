@@ -1,7 +1,6 @@
-
 "use client";
 
-import { useState } from "react";
+import { useState, type SyntheticEvent } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -16,15 +15,20 @@ import {
   UserRound,
   ShieldCheck,
 } from "lucide-react";
+import type { Role } from "@/types/auth";
 
-export default function LoginForm({ role = "job-seeker" }) {
+type LoginFormProps = {
+  role?: Role;
+};
+
+export default function LoginForm({ role = "job-seeker" }: LoginFormProps) {
   const isEmployer = role === "employer";
 
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
-  function handleSubmit(event) {
+  function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
 
     setError("");
@@ -101,7 +105,7 @@ export default function LoginForm({ role = "job-seeker" }) {
         </div>
 
         <p className="text-sm text-[#77718D]">
-          © {new Date().getFullYear()} HireLoop. All rights reserved.
+          &copy; {new Date().getFullYear()} HireLoop. All rights reserved.
         </p>
       </section>
 
@@ -246,7 +250,7 @@ export default function LoginForm({ role = "job-seeker" }) {
 
           {/* Registration link */}
           <p className="mt-9 text-center text-sm text-[#A9A3BD]">
-            Don't have an account?{" "}
+            Don&apos;t have an account?{" "}
             <Link
               href={`/register?role=${role}`}
               className="font-semibold text-[#C9C2E3] transition hover:text-white"
