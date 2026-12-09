@@ -1,7 +1,6 @@
-
 "use client";
 
-import { useState } from "react";
+import { useState, type SyntheticEvent } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -17,9 +16,16 @@ import {
   CheckCircle2,
   Globe,
 } from "lucide-react";
+import type { Role } from "@/types/auth";
 
-export default function RegisterForm({ initialRole = "job-seeker" }) {
-  const [role, setRole] = useState(initialRole);
+type RegisterFormProps = {
+  initialRole?: Role;
+};
+
+export default function RegisterForm({
+  initialRole = "job-seeker",
+}: RegisterFormProps) {
+  const [role, setRole] = useState<Role>(initialRole);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
@@ -27,20 +33,20 @@ export default function RegisterForm({ initialRole = "job-seeker" }) {
 
   const isEmployer = role === "employer";
 
-  function handleRoleChange(newRole) {
+  function handleRoleChange(newRole: Role) {
     setRole(newRole);
     setError("");
     setNotice("");
   }
 
-  function handleSubmit(event) {
+  function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     setNotice("");
 
     const formData = new FormData(event.currentTarget);
-    const password = formData.get("password");
-    const confirmPassword = formData.get("confirmPassword");
+    const password = String(formData.get("password") ?? "");
+    const confirmPassword = String(formData.get("confirmPassword") ?? "");
 
     if (password.length < 8) {
       setError("Your password must contain at least 8 characters.");
@@ -112,7 +118,7 @@ export default function RegisterForm({ initialRole = "job-seeker" }) {
         </div>
 
         <p className="text-sm text-[#77718D]">
-          © {new Date().getFullYear()} HireLoop. All rights reserved.
+          &copy; {new Date().getFullYear()} HireLoop. All rights reserved.
         </p>
       </section>
 
@@ -354,7 +360,7 @@ export default function RegisterForm({ initialRole = "job-seeker" }) {
               />
 
               <span>
-                I agree to HireLoop's{" "}
+                I agree to HireLoop&apos;s{" "}
                 <Link href="/terms" className="text-[#C9C2E3] underline">
                   Terms of Service
                 </Link>{" "}

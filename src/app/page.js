@@ -197,7 +197,7 @@ export default function Home() {
             </h2>
 
             <p className="mx-auto mt-5 max-w-xl leading-7 text-[#A9A3BD]">
-              Whether you're looking for your next role or searching for your
+              Whether you&apos;re looking for your next role or searching for your
               next great hire, HireLoop brings everything together.
             </p>
           </div>
@@ -244,7 +244,17 @@ export default function Home() {
             © {new Date().getFullYear()} HireLoop. All rights reserved.
           </p>
 
-          <p>Connecting people with opportunities.</p>
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+    
+
+          <Link
+            href="/admin/login"
+            rel="nofollow"
+            className="transition hover:text-[#C9C2E3]"
+          >
+            Admin
+          </Link>
+        </div>
         </div>
       </footer>
 

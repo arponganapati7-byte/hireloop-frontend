@@ -281,7 +281,7 @@ export default function HowItWorksPage() {
           </h1>
 
           <p className="mx-auto mt-8 max-w-2xl text-base leading-8 text-[#A9A3BD] sm:text-lg">
-            Whether you're searching for your next opportunity or building
+            Whether you&apos;re searching for your next opportunity or building
             a stronger team, HireLoop gives you a clear path forward.
           </p>
 
@@ -290,14 +290,14 @@ export default function HowItWorksPage() {
               href="#job-seekers"
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#8B7CC7] to-[#5A3B8C] px-6 py-4 text-sm font-semibold transition hover:-translate-y-1"
             >
-              I'm looking for a job <ArrowRight size={17} />
+              I&apos;m looking for a job <ArrowRight size={17} />
             </Link>
 
             <Link
               href="#employers"
               className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] px-6 py-4 text-sm font-semibold transition hover:bg-white/10"
             >
-              I'm hiring <Building2 size={17} />
+              I&apos;m hiring <Building2 size={17} />
             </Link>
           </div>
 
