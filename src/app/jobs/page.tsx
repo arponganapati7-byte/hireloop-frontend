@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import JobsBrowser from "@/components/jobs/JobsBrowser";
-import PostJobBanner from "@/components/jobs/PostJobBanner";
+import PostJobBanner from "@/components/jobs/AudienceCards";
 import { sampleJobs } from "@/constants/jobs";
+import AudienceCards from "@/components/jobs/AudienceCards";
 
 export const metadata: Metadata = {
   title: "Find Jobs",
@@ -56,7 +57,7 @@ export default function JobsPage() {
         </div>
       </section>
 
-      <PostJobBanner />
+      <AudienceCards />
 
       <Footer />
     </main>
