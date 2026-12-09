@@ -244,7 +244,17 @@ export default function Home() {
             © {new Date().getFullYear()} HireLoop. All rights reserved.
           </p>
 
-          <p>Connecting people with opportunities.</p>
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+    
+
+          <Link
+            href="/admin/login"
+            rel="nofollow"
+            className="transition hover:text-[#C9C2E3]"
+          >
+            Admin
+          </Link>
+        </div>
         </div>
       </footer>
 
