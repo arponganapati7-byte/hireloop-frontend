@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -7,7 +6,20 @@ import {
   Clock3,
 } from "lucide-react";
 
-const featuredJobs = [
+type Job = {
+  id: string;
+  company: string;
+  initials: string;
+  role: string;
+  location: string;
+  type: string;
+  salary: string;
+  category: string;
+  color: string;
+  posted: string;
+};
+
+const featuredJobs: Job[] = [
   {
     id: "job-01",
     company: "TechNova",
