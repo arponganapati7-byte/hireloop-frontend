@@ -197,7 +197,7 @@ export default function Home() {
             </h2>
 
             <p className="mx-auto mt-5 max-w-xl leading-7 text-[#A9A3BD]">
-              Whether you're looking for your next role or searching for your
+              Whether you&apos;re looking for your next role or searching for your
               next great hire, HireLoop brings everything together.
             </p>
           </div>
