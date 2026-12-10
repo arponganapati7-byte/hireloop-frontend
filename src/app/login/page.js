@@ -1,4 +1,3 @@
-
 import LoginForm from "@/components/auth/LoginForm";
 
 export const metadata = {
@@ -6,13 +5,18 @@ export const metadata = {
   description: "Sign in to your HireLoop account.",
 };
 
-export default async function LoginPage({ searchParams }) {
+type LoginPageProps = {
+  searchParams: Promise<{
+    role?: string | string[];
+  }>;
+};
+
+export default async function LoginPage({
+  searchParams,
+}: LoginPageProps) {
   const params = await searchParams;
 
-  const requestedRole = params?.role;
-
-  const role =
-    requestedRole === "employer" ? "employer" : "job-seeker";
+  const role = params.role === "employer" ? "employer" : "job-seeker";
 
   return <LoginForm role={role} />;
 }
