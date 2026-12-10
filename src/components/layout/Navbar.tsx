@@ -9,7 +9,7 @@ type NavbarProps = {
 
 export default function Navbar({ active }: NavbarProps) {
   return (
-    <header className="relative z-10 px-5 pt-5 sm:px-8 lg:px-16">
+    <header className="relative z-30 px-5 pt-5 sm:px-8 lg:px-16">
       <nav
         aria-label="Main navigation"
         className="relative mx-auto flex max-w-[1440px] items-center justify-between rounded-2xl border border-white/[0.09] bg-white/[0.045] px-5 py-4 backdrop-blur-xl"
