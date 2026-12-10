@@ -1,186 +1,177 @@
-import FeaturedJobs from "@/components/home/FeaturedJobs";
-import Footer from "@/components/layout/Footer";
-import Navbar from "@/components/layout/Navbar";
-import Link from "next/link";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Search,
-  MapPin,
-  Sparkles,
-  Users,
-  Building2,
-} from "lucide-react";
 
-const opportunities = [
-  {
-    icon: Users,
-    title: "For Job Seekers",
-    description:
-      "Discover opportunities, build your career, and keep track of every application.",
-    link: "/register?role=job-seeker",
-    action: "Find opportunities",
-  },
-  {
-    icon: Building2,
-    title: "For Employers",
-    description:
-      "Find exceptional talent and manage your hiring process in one place.",
-    link: "/register?role=employer",
-    action: "Start hiring",
-  },
-];
+"use client";
 
-export default function Home() {
+import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { ShieldCheck, Eye, EyeOff, Lock, Mail } from "lucide-react";
+
+export default function AdminLoginPage() {
+  const router = useRouter();
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+
+    try {
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+
+      if (!apiUrl) {
+        throw new Error("Backend API URL is not configured.");
+      }
+
+      const response = await fetch(
+        `${apiUrl}/api/v1/admin/login`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+          body: JSON.stringify({ email, password }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Invalid admin credentials.");
+      }
+
+      router.replace("/admin/dashboard");
+      router.refresh();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Something went wrong. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
-    <main className="min-h-screen overflow-hidden bg-[#0E0B1D] text-white">
+    <main className="flex min-h-screen items-center justify-center bg-[#0E0B1D] px-5 py-12 text-white">
+      <div className="w-full max-w-md">
 
-      {/* Background effects */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-48 left-1/4 h-[550px] w-[550px] rounded-full bg-[#5A3B8C]/20 blur-[150px]" />
-        <div className="absolute top-[450px] -right-40 h-[450px] w-[450px] rounded-full bg-[#8B7CC7]/10 blur-[150px]" />
-      </div>
-
-      <Navbar active="home" />
-
-      {/* Hero */}
-      <section className="relative z-10 px-5 pb-24 pt-24 sm:px-8 sm:pt-32 lg:px-16 lg:pb-32">
-        <div className="mx-auto max-w-[1200px] text-center">
-
-          <div className="mx-auto mb-8 flex w-fit items-center gap-2 rounded-full border border-[#8B7CC7]/30 bg-[#5A3B8C]/15 px-4 py-2 text-xs font-medium tracking-wide text-[#C9C2E3] sm:text-sm">
-            <Sparkles size={15} className="text-[#B9A9FF]" />
-            A smarter way to build your career
+        <div className="mb-8 text-center">
+          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-[#8B7CC7]/30 bg-[#5A3B8C]/20">
+            <ShieldCheck size={32} className="text-[#C9C2E3]" />
           </div>
 
-          <h1 className="mx-auto max-w-5xl text-5xl font-semibold leading-[1.12] tracking-tight sm:text-6xl lg:text-8xl">
-            Find your next
-            <span className="block bg-gradient-to-r from-[#C9C2E3] via-[#A99AE2] to-[#8B7CC7] bg-clip-text text-transparent">
-              great opportunity.
-            </span>
+          <h1 className="text-3xl font-bold tracking-tight">
+            Admin Portal
           </h1>
 
-          <p className="mx-auto mt-8 max-w-2xl text-base leading-8 text-[#A9A3BD] sm:text-lg">
-            Your next chapter starts here. Discover meaningful opportunities,
-            connect with great companies, and take the next step in your career.
-          </p>
-
-          {/* Search interface */}
-          <div className="mx-auto mt-12 grid max-w-4xl gap-3 rounded-2xl border border-white/10 bg-white/[0.055] p-3 shadow-2xl shadow-purple-950/30 backdrop-blur-xl md:grid-cols-[1fr_1fr_auto]">
-
-            <div className="flex items-center gap-3 rounded-xl px-4 py-3 text-left">
-              <Search size={20} className="shrink-0 text-[#A99AE2]" />
-
-              <div className="min-w-0 flex-1">
-                <label
-                  htmlFor="job-search"
-                  className="mb-1 block text-xs text-[#A9A3BD]"
-                >
-                  What are you looking for?
-                </label>
-
-                <input
-                  id="job-search"
-                  type="text"
-                  placeholder="Job title or keyword"
-                  className="w-full bg-transparent text-sm text-white outline-none placeholder:text-[#77718D]"
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3 rounded-xl px-4 py-3 text-left">
-              <MapPin size={20} className="shrink-0 text-[#A99AE2]" />
-
-              <div className="min-w-0 flex-1">
-                <label
-                  htmlFor="job-location"
-                  className="mb-1 block text-xs text-[#A9A3BD]"
-                >
-                  Location
-                </label>
-
-                <input
-                  id="job-location"
-                  type="text"
-                  placeholder="City or remote"
-                  className="w-full bg-transparent text-sm text-white outline-none placeholder:text-[#77718D]"
-                />
-              </div>
-            </div>
-
-            <Link
-              href="/jobs"
-              className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#8B7CC7] to-[#5A3B8C] px-7 py-4 text-sm font-semibold transition hover:brightness-110"
-            >
-              Search Jobs
-              <ArrowRight size={17} />
-            </Link>
-          </div>
-
-          <p className="mt-6 text-sm text-[#77718D]">
-            Explore opportunities. Connect with employers. Grow with confidence.
+          <p className="mt-2 text-sm text-[#C9C2E3]/70">
+            Sign in to manage the HireLoop platform.
           </p>
         </div>
-      </section>
 
-      {/* Featured Jobs */}
-      <FeaturedJobs />
+        <div className="rounded-3xl border border-white/10 bg-[#2A1E4D]/50 p-7 shadow-2xl shadow-black/30 backdrop-blur-xl sm:p-9">
 
-      {/* Audience section */}
-      <section className="relative z-10 border-t border-white/[0.07] bg-gradient-to-b from-[#17112B] to-[#0E0B1D] px-5 py-20 sm:px-8 lg:px-16 lg:py-28">
-        <div className="mx-auto max-w-[1200px]">
-
-          <div className="mb-12 text-center">
-            <span className="text-sm font-semibold uppercase tracking-[0.2em] text-[#A99AE2]">
-              One platform, two journeys
-            </span>
-
-            <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-5xl">
-              Built for your next move.
+          <div className="mb-7">
+            <h2 className="text-xl font-semibold">
+              Administrator Sign In
             </h2>
-
-            <p className="mx-auto mt-5 max-w-xl leading-7 text-[#A9A3BD]">
-              Whether you&apos;re looking for your next role or searching for your
-              next great hire, HireLoop brings everything together.
+            <p className="mt-1 text-sm text-[#C9C2E3]/60">
+              Authorized administrators only.
             </p>
           </div>
 
-          <div className="grid gap-5 md:grid-cols-2">
-            {opportunities.map((item) => {
-              const Icon = item.icon;
+          <form onSubmit={handleSubmit} className="space-y-5">
 
-              return (
-                <div
-                  key={item.title}
-                  className="group rounded-3xl border border-white/[0.09] bg-white/[0.035] p-8 transition duration-300 hover:-translate-y-1 hover:border-[#8B7CC7]/40 hover:bg-white/[0.06] sm:p-10"
+            <div>
+              <label
+                htmlFor="email"
+                className="mb-2 block text-sm font-medium text-[#C9C2E3]"
+              >
+                Admin Email
+              </label>
+
+              <div className="flex items-center rounded-xl border border-white/10 bg-[#0E0B1D]/70 px-4 focus-within:border-[#8B7CC7]">
+                <Mail size={18} className="text-[#8B7CC7]" />
+
+                <input
+                  id="email"
+                  type="email"
+                  required
+                  autoComplete="username"
+                  placeholder="Enter admin email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full bg-transparent px-3 py-4 text-sm outline-none placeholder:text-white/30"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="password"
+                className="mb-2 block text-sm font-medium text-[#C9C2E3]"
+              >
+                Password
+              </label>
+
+              <div className="flex items-center rounded-xl border border-white/10 bg-[#0E0B1D]/70 px-4 focus-within:border-[#8B7CC7]">
+                <Lock size={18} className="text-[#8B7CC7]" />
+
+                <input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  required
+                  autoComplete="current-password"
+                  placeholder="Enter admin password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full bg-transparent px-3 py-4 text-sm outline-none placeholder:text-white/30"
+                />
+
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="text-[#C9C2E3]/60 transition hover:text-white"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                 >
-                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#5A3B8C] to-[#2A1E4D] text-[#DCD5FF]">
-                    <Icon size={26} />
-                  </div>
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
+            </div>
 
-                  <h3 className="mt-7 text-2xl font-semibold">
-                    {item.title}
-                  </h3>
+            {error && (
+              <div className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+                {error}
+              </div>
+            )}
 
-                  <p className="mt-4 max-w-md leading-7 text-[#A9A3BD]">
-                    {item.description}
-                  </p>
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full rounded-xl bg-gradient-to-r from-[#5A3B8C] to-[#8B7CC7] py-4 font-semibold text-white shadow-lg shadow-purple-950/30 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {loading ? "Signing in..." : "Access Admin Dashboard"}
+            </button>
 
-                  <Link
-                    href={item.link}
-                    className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-[#C9C2E3] transition group-hover:text-white"
-                  >
-                    {item.action}
-                    <ArrowUpRight size={17} />
-                  </Link>
-                </div>
-              );
-            })}
+          </form>
+
+          <div className="mt-7 border-t border-white/10 pt-5 text-center">
+            <p className="text-xs text-[#C9C2E3]/50">
+              Protected administrator access · HireLoop
+            </p>
           </div>
         </div>
-      </section>
 
-      <Footer />
-
+        <p className="mt-6 text-center text-xs text-white/30">
+          © {new Date().getFullYear()} HireLoop. All rights reserved.
+        </p>
+      </div>
     </main>
   );
 }
