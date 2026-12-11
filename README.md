@@ -1,8 +1,8 @@
 # HireLoop — Frontend
 
-<p align="center">   \<strong>A Modern Job Portal & Recruitment Platform\</strong> </p>
+<p align="center">   <strong>A Modern Job Portal & Recruitment Platform<strong> </p>
 
-<p align="center">   A premium, responsive platform designed to connect talented job seekers with employers and simplify the recruitment experience. \</p>
+<p align="center">   A premium, responsive platform designed to connect talented job seekers with employers and simplify the recruitment experience. </p>
 
 <p align="center">   <a href="[https://github.com/arponganapati7-byte/hireloop-frontend](https://github.com/arponganapati7-byte/hireloop-frontend)">GitHub Repository </a>   ·   <a href="[https://github.com/arponganapati7-byte/hireloop-backend](https://github.com/arponganapati7-byte/hireloop-backend)">Backend Repository</a> </p>
 
