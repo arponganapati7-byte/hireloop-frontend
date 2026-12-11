@@ -1,6 +1,6 @@
 # HireLoop — Frontend
 
-\<p align="center">   \<strong>A Modern Job Portal & Recruitment Platform\</strong> \</p>
+<p align="center">   \<strong>A Modern Job Portal & Recruitment Platform\</strong> </p>
 
 \<p align="center">   A premium, responsive platform designed to connect talented job seekers with employers and simplify the recruitment experience. \</p>
 
