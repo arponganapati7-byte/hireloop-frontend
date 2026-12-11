@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import { ArrowUpRight, BriefcaseBusiness } from "lucide-react";
 import MobileMenu from "@/components/layout/MobileMenu";
@@ -9,17 +10,17 @@ type NavbarProps = {
 
 export default function Navbar({ active }: NavbarProps) {
   return (
-    <header className="relative z-10 px-5 pt-5 sm:px-8 lg:px-16">
+    <header className="relative z-50 px-4 pt-4 sm:px-8 sm:pt-5 lg:px-16">
       <nav
         aria-label="Main navigation"
-        className="relative mx-auto flex max-w-[1440px] items-center justify-between rounded-2xl border border-white/[0.09] bg-white/[0.045] px-5 py-4 backdrop-blur-xl"
+        className="relative mx-auto flex max-w-[1440px] items-center justify-between gap-3 rounded-2xl border border-white/[0.09] bg-white/[0.045] px-4 py-3 backdrop-blur-xl sm:px-5 sm:py-4"
       >
-        <Link href="/" className="flex items-center gap-3">
+        <Link href="/" className="flex shrink-0 items-center gap-2 sm:gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#8B7CC7] to-[#5A3B8C] shadow-lg shadow-purple-900/30">
             <BriefcaseBusiness size={21} />
           </div>
 
-          <span className="text-xl font-bold tracking-tight">
+          <span className="text-lg font-bold tracking-tight sm:text-xl">
             Hire<span className="text-[#A99AE2]">Loop</span>
           </span>
         </Link>
@@ -33,7 +34,11 @@ export default function Navbar({ active }: NavbarProps) {
                 key={link.key}
                 href={link.href}
                 aria-current={isActive ? "page" : undefined}
-                className={isActive ? "text-white" : "transition hover:text-white"}
+                className={
+                  isActive
+                    ? "text-white"
+                    : "transition hover:text-white"
+                }
               >
                 {link.label}
               </Link>
@@ -41,7 +46,7 @@ export default function Navbar({ active }: NavbarProps) {
           })}
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <Link
             href="/login"
             className="hidden px-4 py-2.5 text-sm font-medium text-[#C9C2E3] transition hover:text-white sm:block"
@@ -51,7 +56,7 @@ export default function Navbar({ active }: NavbarProps) {
 
           <Link
             href="/register"
-            className="group flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#8B7CC7] to-[#5A3B8C] px-4 py-2.5 text-sm font-semibold shadow-lg shadow-purple-950/30 transition hover:-translate-y-0.5 hover:shadow-purple-500/20"
+            className="group hidden items-center gap-2 rounded-xl bg-gradient-to-r from-[#8B7CC7] to-[#5A3B8C] px-3 py-2.5 text-xs font-semibold shadow-lg shadow-purple-950/30 transition hover:-translate-y-0.5 hover:shadow-purple-500/20 sm:flex sm:px-4 sm:text-sm"
           >
             Get Started
             <ArrowUpRight size={16} />

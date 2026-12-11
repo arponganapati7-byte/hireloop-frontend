@@ -1,4 +1,3 @@
-
 import RegisterForm from "@/components/auth/RegisterForm";
 
 export const metadata = {
@@ -7,13 +6,19 @@ export const metadata = {
     "Join HireLoop as a job seeker or employer and start your journey.",
 };
 
-export default async function RegisterPage({ searchParams }) {
+type RegisterPageProps = {
+  searchParams: Promise<{
+    role?: string | string[];
+  }>;
+};
+
+export default async function RegisterPage({
+  searchParams,
+}: RegisterPageProps) {
   const params = await searchParams;
 
-  const requestedRole = params?.role;
-
   const initialRole =
-    requestedRole === "employer" ? "employer" : "job-seeker";
+    params.role === "employer" ? "employer" : "job-seeker";
 
   return <RegisterForm initialRole={initialRole} />;
 }

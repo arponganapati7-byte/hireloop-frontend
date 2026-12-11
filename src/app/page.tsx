@@ -1,12 +1,9 @@
 
+import Navbar from "@/components/layout/Navbar";
 import FeaturedJobs from "@/components/home/FeaturedJobs";
 import Link from "next/link";
 import {
-  ArrowRight,
   ArrowUpRight,
-  Search,
-  MapPin,
-  BriefcaseBusiness,
   Sparkles,
   Users,
   Building2,
@@ -42,64 +39,9 @@ export default function Home() {
       </div>
 
       {/* Navigation */}
-      <header className="relative z-10 px-5 pt-5 sm:px-8 lg:px-16">
-        <nav className="mx-auto flex max-w-[1440px] items-center justify-between rounded-2xl border border-white/[0.09] bg-white/[0.045] px-5 py-4 backdrop-blur-xl">
-
-          <Link href="/" className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#8B7CC7] to-[#5A3B8C] shadow-lg shadow-purple-900/30">
-              <BriefcaseBusiness size={21} />
-            </div>
-
-            <span className="text-xl font-bold tracking-tight">
-              Hire<span className="text-[#A99AE2]">Loop</span>
-            </span>
-          </Link>
-
-          <div className="hidden items-center gap-9 text-sm text-[#C9C2E3] md:flex">
-            <Link href="/" className="text-white">
-              Home
-            </Link>
-
-            <Link
-              href="/jobs"
-              className="transition hover:text-white"
-            >
-              Find Jobs
-            </Link>
-
-            <Link
-              href="/about"
-              className="transition hover:text-white"
-            >
-              About Us
-            </Link>
-
-            <Link
-              href="/how-it-works"
-              className="transition hover:text-white"
-            >
-              How It Works
-            </Link>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <Link
-              href="/login"
-              className="hidden px-4 py-2.5 text-sm font-medium text-[#C9C2E3] transition hover:text-white sm:block"
-            >
-              Log in
-            </Link>
-
-            <Link
-              href="/register"
-              className="group flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#8B7CC7] to-[#5A3B8C] px-4 py-2.5 text-sm font-semibold shadow-lg shadow-purple-950/30 transition hover:-translate-y-0.5 hover:shadow-purple-500/20"
-            >
-              Get Started
-              <ArrowUpRight size={16} />
-            </Link>
-          </div>
-        </nav>
-      </header>
+      <div className="relative z-50">
+        <Navbar active="home" />
+      </div>
 
       {/* Hero */}
       <section className="relative z-10 px-5 pb-24 pt-24 sm:px-8 sm:pt-32 lg:px-16 lg:pb-32">
@@ -121,58 +63,6 @@ export default function Home() {
             Your next chapter starts here. Discover meaningful opportunities,
             connect with great companies, and take the next step in your career.
           </p>
-
-          {/* Search interface */}
-          <div className="mx-auto mt-12 grid max-w-4xl gap-3 rounded-2xl border border-white/10 bg-white/[0.055] p-3 shadow-2xl shadow-purple-950/30 backdrop-blur-xl md:grid-cols-[1fr_1fr_auto]">
-
-            <div className="flex items-center gap-3 rounded-xl px-4 py-3 text-left">
-              <Search size={20} className="shrink-0 text-[#A99AE2]" />
-
-              <div className="min-w-0 flex-1">
-                <label
-                  htmlFor="job-search"
-                  className="mb-1 block text-xs text-[#A9A3BD]"
-                >
-                  What are you looking for?
-                </label>
-
-                <input
-                  id="job-search"
-                  type="text"
-                  placeholder="Job title or keyword"
-                  className="w-full bg-transparent text-sm text-white outline-none placeholder:text-[#77718D]"
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3 rounded-xl px-4 py-3 text-left">
-              <MapPin size={20} className="shrink-0 text-[#A99AE2]" />
-
-              <div className="min-w-0 flex-1">
-                <label
-                  htmlFor="job-location"
-                  className="mb-1 block text-xs text-[#A9A3BD]"
-                >
-                  Location
-                </label>
-
-                <input
-                  id="job-location"
-                  type="text"
-                  placeholder="City or remote"
-                  className="w-full bg-transparent text-sm text-white outline-none placeholder:text-[#77718D]"
-                />
-              </div>
-            </div>
-
-            <Link
-              href="/jobs"
-              className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#8B7CC7] to-[#5A3B8C] px-7 py-4 text-sm font-semibold transition hover:brightness-110"
-            >
-              Search Jobs
-              <ArrowRight size={17} />
-            </Link>
-          </div>
 
           <p className="mt-6 text-sm text-[#77718D]">
             Explore opportunities. Connect with employers. Grow with confidence.
@@ -245,16 +135,14 @@ export default function Home() {
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
-    
-
-          <Link
-            href="/admin/login"
-            rel="nofollow"
-            className="transition hover:text-[#C9C2E3]"
-          >
-            Admin
-          </Link>
-        </div>
+            <Link
+              href="/admin/login"
+              rel="nofollow"
+              className="transition hover:text-[#C9C2E3]"
+            >
+              Admin
+            </Link>
+          </div>
         </div>
       </footer>
 

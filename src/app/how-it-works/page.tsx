@@ -1,4 +1,5 @@
 
+import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -20,7 +21,29 @@ import {
   BarChart3,
 } from "lucide-react";
 
-const seekerSteps = [
+type JourneyStep = {
+  number: string;
+  icon: LucideIcon;
+  title: string;
+  description: string;
+  tag: string;
+};
+
+type Benefit = {
+  icon: LucideIcon;
+  title: string;
+  description: string;
+};
+
+type JourneySectionProps = {
+  label: string;
+  title: string;
+  description: string;
+  steps: JourneyStep[];
+  type: "seeker" | "employer";
+};
+
+const seekerSteps: JourneyStep[] = [
   {
     number: "01",
     icon: UserPlus,
@@ -63,7 +86,7 @@ const seekerSteps = [
   },
 ];
 
-const employerSteps = [
+const employerSteps: JourneyStep[] = [
   {
     number: "01",
     icon: UserPlus,
@@ -106,7 +129,7 @@ const employerSteps = [
   },
 ];
 
-const benefits = [
+const benefits: Benefit[] = [
   {
     icon: Zap,
     title: "A simpler experience",
@@ -127,13 +150,18 @@ const benefits = [
   },
 ];
 
-function JourneySection({ label, title, description, steps, type }) {
+function JourneySection({
+  label,
+  title,
+  description,
+  steps,
+  type,
+}: JourneySectionProps) {
   const isSeeker = type === "seeker";
 
   return (
     <section className="relative z-10 px-5 py-24 sm:px-8 lg:px-16">
       <div className="mx-auto max-w-[1200px]">
-
         <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <span
@@ -228,7 +256,6 @@ function JourneySection({ label, title, description, steps, type }) {
 export default function HowItWorksPage() {
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#0E0B1D] text-white">
-
       {/* Background effects */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="absolute -top-48 left-1/3 h-[550px] w-[550px] rounded-full bg-[#5A3B8C]/20 blur-[150px]" />
@@ -238,21 +265,29 @@ export default function HowItWorksPage() {
       {/* Navigation */}
       <header className="relative z-20 px-5 pt-5 sm:px-8 lg:px-16">
         <nav className="mx-auto flex max-w-[1440px] items-center justify-between rounded-2xl border border-white/[0.09] bg-white/[0.045] px-5 py-4 backdrop-blur-xl">
-
           <Link href="/" className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#8B7CC7] to-[#5A3B8C]">
               <Users size={21} />
             </div>
+
             <span className="text-xl font-bold">
               Hire<span className="text-[#A99AE2]">Loop</span>
             </span>
           </Link>
 
           <div className="hidden items-center gap-9 text-sm text-[#C9C2E3] md:flex">
-            <Link href="/" className="transition hover:text-white">Home</Link>
-            <Link href="/jobs" className="transition hover:text-white">Find Jobs</Link>
-            <Link href="/about" className="transition hover:text-white">About Us</Link>
-            <Link href="/how-it-works" className="text-white">How It Works</Link>
+            <Link href="/" className="transition hover:text-white">
+              Home
+            </Link>
+            <Link href="/jobs" className="transition hover:text-white">
+              Find Jobs
+            </Link>
+            <Link href="/about" className="transition hover:text-white">
+              About Us
+            </Link>
+            <Link href="/how-it-works" className="text-white">
+              How It Works
+            </Link>
           </div>
 
           <Link
@@ -267,7 +302,6 @@ export default function HowItWorksPage() {
       {/* Hero */}
       <section className="relative z-10 px-5 pb-28 pt-28 text-center sm:px-8 lg:px-16 lg:pt-36">
         <div className="mx-auto max-w-4xl">
-
           <span className="inline-flex items-center gap-2 rounded-full border border-[#8B7CC7]/30 bg-[#5A3B8C]/15 px-4 py-2 text-sm text-[#C9C2E3]">
             <Sparkles size={15} />
             Your journey starts here
@@ -305,20 +339,27 @@ export default function HowItWorksPage() {
             <div className="rounded-2xl border border-white/[0.08] bg-white/[0.035] p-5">
               <UserRound size={23} className="mx-auto text-[#C9C2E3]" />
               <p className="mt-3 text-sm font-medium">For Job Seekers</p>
-              <p className="mt-1 text-xs text-[#8E88A4]">Discover your next step</p>
+              <p className="mt-1 text-xs text-[#8E88A4]">
+                Discover your next step
+              </p>
             </div>
 
             <div className="rounded-2xl border border-white/[0.08] bg-white/[0.035] p-5">
               <Building2 size={23} className="mx-auto text-[#C9C2E3]" />
               <p className="mt-3 text-sm font-medium">For Employers</p>
-              <p className="mt-1 text-xs text-[#8E88A4]">Find your next great hire</p>
+              <p className="mt-1 text-xs text-[#8E88A4]">
+                Find your next great hire
+              </p>
             </div>
           </div>
         </div>
       </section>
 
       {/* Job seeker journey */}
-      <div id="job-seekers" className="scroll-mt-10 border-t border-white/[0.07] bg-gradient-to-b from-[#17112B] to-[#0E0B1D]">
+      <div
+        id="job-seekers"
+        className="scroll-mt-10 border-t border-white/[0.07] bg-gradient-to-b from-[#17112B] to-[#0E0B1D]"
+      >
         <JourneySection
           type="seeker"
           label="For job seekers"
@@ -329,7 +370,10 @@ export default function HowItWorksPage() {
       </div>
 
       {/* Employer journey */}
-      <div id="employers" className="scroll-mt-10 border-t border-white/[0.07]">
+      <div
+        id="employers"
+        className="scroll-mt-10 border-t border-white/[0.07]"
+      >
         <JourneySection
           type="employer"
           label="For employers"
@@ -342,7 +386,6 @@ export default function HowItWorksPage() {
       {/* Benefits */}
       <section className="relative z-10 border-t border-white/[0.07] bg-gradient-to-b from-[#17112B] to-[#0E0B1D] px-5 py-24 sm:px-8 lg:px-16">
         <div className="mx-auto max-w-[1200px]">
-
           <div className="mb-14 text-center">
             <span className="text-sm font-semibold uppercase tracking-[0.2em] text-[#A99AE2]">
               The HireLoop experience
@@ -383,7 +426,6 @@ export default function HowItWorksPage() {
       {/* Final CTA */}
       <section className="relative z-10 px-5 pb-24 sm:px-8 lg:px-16">
         <div className="mx-auto max-w-[1200px] rounded-[32px] border border-[#8B7CC7]/20 bg-gradient-to-br from-[#2A1E4D] via-[#21183C] to-[#120E23] px-8 py-16 text-center sm:px-16">
-
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10">
             <Target size={27} className="text-[#C9C2E3]" />
           </div>
@@ -393,8 +435,8 @@ export default function HowItWorksPage() {
           </h2>
 
           <p className="mx-auto mt-5 max-w-xl leading-7 text-[#C9C2E3]/75">
-            Your next opportunity or great team member could be just
-            around the corner. Start your journey with HireLoop.
+            Your next opportunity or great team member could be just around
+            the corner. Start your journey with HireLoop.
           </p>
 
           <Link
@@ -413,7 +455,6 @@ export default function HowItWorksPage() {
           <p>Connecting people with opportunities.</p>
         </div>
       </footer>
-
     </main>
   );
 }

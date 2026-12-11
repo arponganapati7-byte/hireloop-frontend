@@ -1,4 +1,4 @@
-
+import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata = {
@@ -10,9 +10,11 @@ export const metadata = {
     "Discover opportunities, connect with employers, and manage your hiring journey with HireLoop.",
 };
 
-export default function RootLayout({ children }) {
+export default function RootLayout({
+  children,
+}: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth">
       <body>{children}</body>
     </html>
   );
