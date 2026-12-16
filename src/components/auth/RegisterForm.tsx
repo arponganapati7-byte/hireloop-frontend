@@ -1,5 +1,7 @@
+
 "use client";
 
+import { authClient } from "@/lib/auth/client";
 import { useState, type SyntheticEvent } from "react";
 import Link from "next/link";
 import {
@@ -30,6 +32,7 @@ export default function RegisterForm({
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const isEmployer = role === "employer";
 
@@ -39,14 +42,28 @@ export default function RegisterForm({
     setNotice("");
   }
 
-  function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
+  async function handleSubmit(
+    event: SyntheticEvent<HTMLFormElement>,
+  ) {
     event.preventDefault();
     setError("");
     setNotice("");
 
-    const formData = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+
+    const firstName = String(formData.get("firstName") ?? "").trim();
+    const lastName = String(formData.get("lastName") ?? "").trim();
+    const email = String(formData.get("email") ?? "").trim();
     const password = String(formData.get("password") ?? "");
-    const confirmPassword = String(formData.get("confirmPassword") ?? "");
+    const confirmPassword = String(
+      formData.get("confirmPassword") ?? "",
+    );
+
+    if (!firstName || !lastName) {
+      setError("Please enter your first and last name.");
+      return;
+    }
 
     if (password.length < 8) {
       setError("Your password must contain at least 8 characters.");
@@ -58,9 +75,44 @@ export default function RegisterForm({
       return;
     }
 
-    setNotice(
-      "Your form looks valid! Account creation will be enabled when we connect the authentication backend."
-    );
+    if (isEmployer) {
+      const companyName = String(
+        formData.get("companyName") ?? "",
+      ).trim();
+
+      if (!companyName) {
+        setError("Please enter your company name.");
+        return;
+      }
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      const { error: signUpError } =
+        await authClient.signUp.email({
+          name: `${firstName} ${lastName}`,
+          email,
+          password,
+        });
+
+      if (signUpError) {
+        setError(
+          signUpError.message || "Unable to create your account.",
+        );
+        return;
+      }
+
+      setNotice(
+        "Your account was created successfully! You can now sign in.",
+      );
+    } catch {
+      setError(
+        "Something went wrong while creating your account. Please try again.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -387,9 +439,12 @@ export default function RegisterForm({
             {/* Submit */}
             <button
               type="submit"
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#8B7CC7] to-[#5A3B8C] py-4 text-sm font-semibold shadow-lg shadow-[#5A3B8C]/20 transition hover:-translate-y-0.5 hover:brightness-110"
+              disabled={isSubmitting}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#8B7CC7] to-[#5A3B8C] py-4 text-sm font-semibold shadow-lg shadow-[#5A3B8C]/20 transition hover:-translate-y-0.5 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Create {isEmployer ? "Employer" : "Job Seeker"} Account
+              {isSubmitting
+                ? "Creating account..."
+                : `Create ${isEmployer ? "Employer" : "Job Seeker"} Account`}
               <ArrowRight size={18} />
             </button>
 
@@ -407,7 +462,7 @@ export default function RegisterForm({
           </p>
 
           <p className="mt-8 text-center text-xs text-[#77718D]">
-            Secure account creation powered by HireLoop.
+            Secure account creation powered by Neon Auth.
           </p>
 
         </div>
