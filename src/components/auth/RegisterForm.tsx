@@ -1,7 +1,7 @@
 
 "use client";
 
-import { authClient } from "@/lib/auth/client";
+import { authClient, getAuthJWT } from "@/lib/auth/client";
 import { useState, type SyntheticEvent } from "react";
 import Link from "next/link";
 import {
