@@ -42,6 +42,7 @@ export default function RegisterForm({
     setNotice("");
   }
 
+  
   async function handleSubmit(
     event: SyntheticEvent<HTMLFormElement>,
   ) {
@@ -60,8 +61,24 @@ export default function RegisterForm({
       formData.get("confirmPassword") ?? "",
     );
 
+    const submittedRole = role;
+    const isEmployerAccount = submittedRole === "employer";
+
+    const companyName = String(
+      formData.get("companyName") ?? "",
+    ).trim();
+
+    const companyWebsite = String(
+      formData.get("companyWebsite") ?? "",
+    ).trim();
+
     if (!firstName || !lastName) {
       setError("Please enter your first and last name.");
+      return;
+    }
+
+    if (!email) {
+      setError("Please enter your email address.");
       return;
     }
 
@@ -75,26 +92,29 @@ export default function RegisterForm({
       return;
     }
 
-    if (isEmployer) {
-      const companyName = String(
-        formData.get("companyName") ?? "",
-      ).trim();
-
-      if (!companyName) {
-        setError("Please enter your company name.");
-        return;
-      }
+    if (isEmployerAccount && !companyName) {
+      setError("Please enter your company name.");
+      return;
     }
+
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "");
+
+    if (!apiUrl) {
+      setError("The backend API URL is not configured.");
+      return;
+    }
+
+    let identityCreated = false;
 
     setIsSubmitting(true);
 
     try {
-      const { error: signUpError } =
-        await authClient.signUp.email({
-          name: `${firstName} ${lastName}`,
-          email,
-          password,
-        });
+      // Step 1: Create the Neon Auth identity.
+      const { error: signUpError } = await authClient.signUp.email({
+        name: `${firstName} ${lastName}`,
+        email,
+        password,
+      });
 
       if (signUpError) {
         setError(
@@ -103,13 +123,89 @@ export default function RegisterForm({
         return;
       }
 
+      identityCreated = true;
+
+      // Step 2: Retrieve the authenticated Neon JWT.
+      const token = await getAuthJWT();
+
+      if (!token) {
+        setNotice(
+          "Your account was created, but an authenticated session is not available yet. Complete any required email verification, then sign in to continue profile setup.",
+        );
+        return;
+      }
+
+      // Step 3: Prepare the role-specific profile.
+      const onboardingData = isEmployerAccount
+        ? {
+            role: "employer",
+            companyName,
+            companyWebsite,
+          }
+        : {
+            role: "job-seeker",
+            firstName,
+            lastName,
+          };
+
+      // Step 4: Create the HireLoop profile through the backend.
+      const response = await fetch(
+        `${apiUrl}/api/v1/auth/onboarding`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(onboardingData),
+        },
+      );
+
+      const result = (await response.json().catch(() => null)) as {
+        code?: string;
+        message?: string;
+      } | null;
+
+      if (!response.ok) {
+        if (result?.code === "PROFILE_ALREADY_EXISTS") {
+          setError(
+            "Your account already has a profile. Please sign in instead.",
+          );
+          return;
+        }
+
+        if (result?.code === "PROFILE_ROLE_CONFLICT") {
+          setError(
+            "Your account has conflicting profile information. Please contact support.",
+          );
+          return;
+        }
+
+        if (result?.code === "VALIDATION_ERROR") {
+          setError(
+            "Some profile information is invalid. Please review your details.",
+          );
+          return;
+        }
+
+        throw new Error("PROFILE_CREATION_FAILED");
+      }
+
+      // Step 5: Registration and profile creation both succeeded.
       setNotice(
-        "Your account was created successfully! You can now sign in.",
+        "Your HireLoop account and profile were created successfully! You can now sign in.",
       );
+      form.reset();
     } catch {
-      setError(
-        "Something went wrong while creating your account. Please try again.",
-      );
+      if (identityCreated) {
+        setError(
+          "Your Neon Auth account was created, but HireLoop profile setup could not be completed. Do not register again. The profile setup needs to be completed after signing in.",
+        );
+      } else {
+        setError(
+          "Something went wrong while creating your account. Please try again.",
+        );
+      }
     } finally {
       setIsSubmitting(false);
     }
