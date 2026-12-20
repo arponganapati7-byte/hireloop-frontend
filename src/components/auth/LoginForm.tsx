@@ -364,12 +364,15 @@ async function handleSubmit(
                 />
 
                 <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8E88A4] transition hover:text-white"
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#8B7CC7] to-[#5A3B8C] py-4 text-sm font-semibold shadow-lg shadow-[#5A3B8C]/20 transition hover:-translate-y-0.5 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  {isSubmitting
+                    ? "Signing in..."
+                    : `Sign in to ${isEmployer ? "Employer" : "Job Seeker"} Account`}
+
+                  {!isSubmitting && <ArrowRight size={18} />}
                 </button>
               </div>
             </div>
