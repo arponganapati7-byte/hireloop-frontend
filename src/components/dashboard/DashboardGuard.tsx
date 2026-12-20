@@ -9,7 +9,7 @@ import {
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
-import { authClient, getAuthJWT } from "@/lib/auth/client";
+import { getAuthJWT } from "@/lib/auth/client";
 
 type DashboardRole = "job-seeker" | "employer";
 
