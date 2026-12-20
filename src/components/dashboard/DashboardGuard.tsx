@@ -1,14 +1,9 @@
 
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { getAuthJWT } from "@/lib/auth/client";
 
 type DashboardRole = "job-seeker" | "employer";
@@ -24,44 +19,55 @@ type GuardStatus =
   | "incomplete"
   | "error";
 
+type AuthMeResponse = {
+  code?: string;
+  role?: string;
+};
+
 export default function DashboardGuard({
   expectedRole,
   children,
 }: DashboardGuardProps) {
   const router = useRouter();
-  const pathname = usePathname();
 
   const [status, setStatus] = useState<GuardStatus>("checking");
   const [retryCount, setRetryCount] = useState(0);
 
-  const verifyAccess = useCallback(
-    async (signal: AbortSignal) => {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(
-        /\/+$/,
-        "",
-      );
+  useEffect(() => {
+    const controller = new AbortController();
 
-      if (!apiUrl) {
-        setStatus("error");
-        return;
-      }
-
+    async function verifyAccess() {
       try {
+        // Wait for Neon Auth before updating React state.
         const token = await getAuthJWT();
 
-        if (signal.aborted) return;
+        if (controller.signal.aborted) {
+          return;
+        }
 
+        // No authenticated session: return to login.
         if (!token) {
           const currentPath =
-            window.location.pathname +
-            window.location.search;
+            window.location.pathname + window.location.search;
 
           router.replace(
             `/login?role=${expectedRole}&next=${encodeURIComponent(currentPath)}`,
           );
+
           return;
         }
 
+        const apiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(
+          /\/+$/,
+          "",
+        );
+
+        if (!apiUrl) {
+          setStatus("error");
+          return;
+        }
+
+        // Verify the authenticated user and their HireLoop profile.
         const response = await fetch(
           `${apiUrl}/api/v1/auth/me`,
           {
@@ -70,17 +76,20 @@ export default function DashboardGuard({
               Authorization: `Bearer ${token}`,
             },
             cache: "no-store",
-            signal,
+            signal: controller.signal,
           },
         );
 
-        if (signal.aborted) return;
+        if (controller.signal.aborted) {
+          return;
+        }
 
-        const result = (await response.json().catch(() => null)) as {
-          code?: string;
-          role?: string;
-        } | null;
+        const result =
+          (await response.json().catch(() => null)) as
+            | AuthMeResponse
+            | null;
 
+        // Authenticated account exists, but onboarding is incomplete.
         if (
           response.status === 409 &&
           result?.code === "PROFILE_INCOMPLETE"
@@ -89,22 +98,25 @@ export default function DashboardGuard({
           return;
         }
 
+        // Session is invalid or expired.
         if (response.status === 401) {
           const currentPath =
-            window.location.pathname +
-            window.location.search;
+            window.location.pathname + window.location.search;
 
           router.replace(
             `/login?role=${expectedRole}&next=${encodeURIComponent(currentPath)}`,
           );
+
           return;
         }
 
+        // Backend or unexpected API error.
         if (!response.ok) {
           setStatus("error");
           return;
         }
 
+        // Validate the role returned by the backend.
         if (
           result?.role !== "job-seeker" &&
           result?.role !== "employer"
@@ -113,40 +125,40 @@ export default function DashboardGuard({
           return;
         }
 
+        // Redirect users to their correct dashboard.
         if (result.role !== expectedRole) {
           router.replace(
             result.role === "employer"
               ? "/dashboard/employer"
               : "/dashboard/job-seeker",
           );
+
           return;
         }
 
+        // Authentication and role verification succeeded.
         setStatus("ready");
       } catch {
-        if (!signal.aborted) {
+        if (!controller.signal.aborted) {
           setStatus("error");
         }
       }
-    },
-    [expectedRole, router],
-  );
+    }
 
-  useEffect(() => {
-    const controller = new AbortController();
-
-    void verifyAccess(controller.signal);
+    void verifyAccess();
 
     return () => {
       controller.abort();
     };
-  }, [verifyAccess, pathname, retryCount]);
+  }, [expectedRole, router, retryCount]);
 
+  // Loading state.
   if (status === "checking") {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#0E0B1D] px-5 text-white">
         <div className="text-center">
           <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-[#5A3B8C] border-t-[#C9C2E3]" />
+
           <p className="mt-5 text-sm text-[#C9C2E3]">
             Verifying your HireLoop account...
           </p>
@@ -155,6 +167,7 @@ export default function DashboardGuard({
     );
   }
 
+  // Profile onboarding is incomplete.
   if (status === "incomplete") {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#0E0B1D] px-5 text-white">
@@ -175,7 +188,7 @@ export default function DashboardGuard({
 
           <Link
             href="/"
-            className="mt-7 inline-flex rounded-xl bg-gradient-to-r from-[#8B7CC7] to-[#5A3B8C] px-6 py-3 text-sm font-semibold"
+            className="mt-7 inline-flex rounded-xl bg-gradient-to-r from-[#8B7CC7] to-[#5A3B8C] px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
           >
             Return to homepage
           </Link>
@@ -184,6 +197,7 @@ export default function DashboardGuard({
     );
   }
 
+  // Verification failed.
   if (status === "error") {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#0E0B1D] px-5 text-white">
@@ -203,7 +217,7 @@ export default function DashboardGuard({
               setStatus("checking");
               setRetryCount((count) => count + 1);
             }}
-            className="mt-6 rounded-xl bg-gradient-to-r from-[#8B7CC7] to-[#5A3B8C] px-6 py-3 text-sm font-semibold"
+            className="mt-6 rounded-xl bg-gradient-to-r from-[#8B7CC7] to-[#5A3B8C] px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
           >
             Try again
           </button>
@@ -212,5 +226,6 @@ export default function DashboardGuard({
     );
   }
 
+  // Only render protected dashboard content after verification.
   return <>{children}</>;
 }
