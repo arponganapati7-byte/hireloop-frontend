@@ -16,7 +16,6 @@ import {
   PlusCircle,
   UserRound,
   Bell,
-  Menu,
 } from "lucide-react";
 
 type DashboardRole = "job-seeker" | "employer";
@@ -180,7 +179,7 @@ export default function DashboardShell({
                 );
               }}
             >
-              <Menu size={22} />
+              
             </button>
 
             <div>
@@ -215,6 +214,35 @@ export default function DashboardShell({
             </div>
           </div>
         </header>
+        <nav className="flex gap-2 overflow-x-auto border-b border-white/[0.07] px-5 py-3 lg:hidden sm:px-8">
+            {navigation.map((item) => {
+                const Icon = item.icon;
+
+                const isActive =
+                pathname === item.href ||
+                (item.href !==
+                    (isEmployer
+                    ? "/dashboard/employer"
+                    : "/dashboard/job-seeker") &&
+                    pathname.startsWith(`${item.href}/`));
+
+                return (
+                <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={isActive ? "page" : undefined}
+                    className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs ${
+                    isActive
+                        ? "bg-[#5A3B8C]/30 text-white"
+                        : "text-[#A9A3BD] hover:bg-white/[0.05]"
+                    }`}
+                >
+                    <Icon size={15} />
+                    {item.label}
+                </Link>
+                );
+            })}
+            </nav>
 
         <main className="mx-auto w-full max-w-[1600px] px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
           {children}
