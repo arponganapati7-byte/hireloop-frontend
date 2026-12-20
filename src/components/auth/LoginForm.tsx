@@ -55,9 +55,12 @@ function getSafeNextPath(): string | null {
 export default function LoginForm({ role = "job-seeker" }: LoginFormProps) {
   const isEmployer = role === "employer";
 
+  const router = useRouter();
+
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
