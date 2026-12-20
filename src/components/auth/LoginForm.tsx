@@ -62,25 +62,141 @@ export default function LoginForm({ role = "job-seeker" }: LoginFormProps) {
   const [notice, setNotice] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
-    event.preventDefault();
+  
+async function handleSubmit(
+  event: SyntheticEvent<HTMLFormElement>,
+) {
+  event.preventDefault();
 
-    setError("");
-    setNotice("");
+  setError("");
+  setNotice("");
 
-    const formData = new FormData(event.currentTarget);
-    const email = formData.get("email");
-    const password = formData.get("password");
+  const formData = new FormData(event.currentTarget);
+  const email = String(formData.get("email") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
 
-    if (!email || !password) {
-      setError("Please enter your email and password.");
+  if (!email || !password) {
+    setError("Please enter your email and password.");
+    return;
+  }
+
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "");
+
+  if (!apiUrl) {
+    setError("The backend API URL is not configured.");
+    return;
+  }
+
+  setIsSubmitting(true);
+
+  try {
+    // 1. Authenticate with Neon Auth.
+    const { error: signInError } =
+      await authClient.signIn.email({
+        email,
+        password,
+      });
+
+    if (signInError) {
+      setError(
+        signInError.message || "Invalid email or password.",
+      );
       return;
     }
 
-    setNotice(
-      "Your login form is ready. Authentication will be enabled when we connect the backend."
+    // 2. Retrieve the Neon JWT.
+    const token = await getAuthJWT();
+
+    if (!token) {
+      setError(
+        "Your session could not be established. Please sign in again.",
+      );
+      return;
+    }
+
+    // 3. Verify the identity and HireLoop profile with our backend.
+    const response = await fetch(
+      `${apiUrl}/api/v1/auth/me`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        cache: "no-store",
+      },
     );
+
+    const result = (await response.json().catch(() => null)) as {
+      code?: string;
+      message?: string;
+      role?: string;
+    } | null;
+
+    // 4. Handle incomplete profiles.
+    if (
+      response.status === 409 &&
+      result?.code === "PROFILE_INCOMPLETE"
+    ) {
+      setNotice(
+        "Your account is authenticated, but your HireLoop profile setup is incomplete. Please complete your profile setup before continuing. You do not need to register again.",
+      );
+      return;
+    }
+
+    if (result?.code === "PROFILE_ROLE_CONFLICT") {
+      setError(
+        "Your account has conflicting profile information. Please contact support.",
+      );
+      return;
+    }
+
+    if (!response.ok) {
+      setError(
+        response.status === 401
+          ? "Your session could not be verified. Please sign in again."
+          : "Unable to verify your HireLoop profile. Please try again.",
+      );
+      return;
+    }
+
+    // 5. Trust the backend's role, not the login page selection.
+    if (
+      result?.role !== "job-seeker" &&
+      result?.role !== "employer"
+    ) {
+      setError("Invalid account profile returned by the backend.");
+      return;
+    }
+
+    if (result.role !== role) {
+      setError(
+        `This account is registered as a ${
+          result.role === "employer"
+            ? "Employer"
+            : "Job Seeker"
+        }. Please use the matching login option.`,
+      );
+      return;
+    }
+
+    // 6. Redirect to a safe requested destination or dashboard.
+    const dashboard =
+      result.role === "employer"
+        ? "/dashboard/employer"
+        : "/dashboard/job-seeker";
+
+    const destination = getSafeNextPath() ?? dashboard;
+
+    router.replace(destination);
+    router.refresh();
+  } catch {
+    setError(
+      "Something went wrong while signing in. Please try again.",
+    );
+  } finally {
+    setIsSubmitting(false);
   }
+}
 
   return (
     <main className="relative flex min-h-screen overflow-hidden bg-[#0E0B1D] text-white">
