@@ -2,6 +2,8 @@
 
 import { useState, type SyntheticEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { authClient, getAuthJWT} from "@/lib/auth/client";
 import {
   ArrowLeft,
   ArrowRight,
@@ -20,6 +22,35 @@ import type { Role } from "@/types/auth";
 type LoginFormProps = {
   role?: Role;
 };
+function getSafeNextPath(): string | null {
+  const params = new URLSearchParams(window.location.search);
+  const candidate = params.get("next");
+
+  if (
+    !candidate ||
+    !candidate.startsWith("/") ||
+    candidate.startsWith("//") ||
+    candidate.includes("\\")
+  ) {
+    return null;
+  }
+
+  try {
+    const destination = new URL(candidate, window.location.origin);
+
+    if (destination.origin !== window.location.origin) {
+      return null;
+    }
+
+    return (
+      destination.pathname +
+      destination.search +
+      destination.hash
+    );
+  } catch {
+    return null;
+  }
+}
 
 export default function LoginForm({ role = "job-seeker" }: LoginFormProps) {
   const isEmployer = role === "employer";
