@@ -5,11 +5,14 @@ import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getAuthJWT } from "@/lib/auth/client";
-
-type DashboardRole = "job-seeker" | "employer";
+import type {
+  AuthMeResponse,
+  AuthErrorResponse,
+  UserRole,
+} from "@/types/api/auth";
 
 type DashboardGuardProps = {
-  expectedRole: DashboardRole;
+  expectedRole: UserRole;
   children: ReactNode;
 };
 
@@ -18,11 +21,6 @@ type GuardStatus =
   | "ready"
   | "incomplete"
   | "error";
-
-type AuthMeResponse = {
-  code?: string;
-  role?: string;
-};
 
 export default function DashboardGuard({
   expectedRole,
@@ -36,24 +34,25 @@ export default function DashboardGuard({
   useEffect(() => {
     const controller = new AbortController();
 
+    function redirectToLogin() {
+      const currentPath =
+        window.location.pathname + window.location.search;
+
+      router.replace(
+        `/login?role=${expectedRole}&next=${encodeURIComponent(currentPath)}`,
+      );
+    }
+
     async function verifyAccess() {
       try {
-        // Wait for Neon Auth before updating React state.
         const token = await getAuthJWT();
 
         if (controller.signal.aborted) {
           return;
         }
 
-        // No authenticated session: return to login.
         if (!token) {
-          const currentPath =
-            window.location.pathname + window.location.search;
-
-          router.replace(
-            `/login?role=${expectedRole}&next=${encodeURIComponent(currentPath)}`,
-          );
-
+          redirectToLogin();
           return;
         }
 
@@ -67,7 +66,6 @@ export default function DashboardGuard({
           return;
         }
 
-        // Verify the authenticated user and their HireLoop profile.
         const response = await fetch(
           `${apiUrl}/api/v1/auth/me`,
           {
@@ -84,12 +82,19 @@ export default function DashboardGuard({
           return;
         }
 
-        const result =
-          (await response.json().catch(() => null)) as
-            | AuthMeResponse
-            | null;
+        if (response.status === 401) {
+          redirectToLogin();
+          return;
+        }
 
-        // Authenticated account exists, but onboarding is incomplete.
+        const result = (await response.json().catch(() => null)) as
+          | (Partial<AuthMeResponse> & AuthErrorResponse)
+          | null;
+
+        if (controller.signal.aborted) {
+          return;
+        }
+
         if (
           response.status === 409 &&
           result?.code === "PROFILE_INCOMPLETE"
@@ -98,37 +103,21 @@ export default function DashboardGuard({
           return;
         }
 
-        // Session is invalid or expired.
-        if (response.status === 401) {
-          const currentPath =
-            window.location.pathname + window.location.search;
-
-          router.replace(
-            `/login?role=${expectedRole}&next=${encodeURIComponent(currentPath)}`,
-          );
-
-          return;
-        }
-
-        // Backend or unexpected API error.
-        if (!response.ok) {
+        if (!response.ok || result?.authenticated !== true) {
           setStatus("error");
           return;
         }
 
-        // Validate the role returned by the backend.
-        if (
-          result?.role !== "job-seeker" &&
-          result?.role !== "employer"
-        ) {
+        const role = result.user?.role;
+
+        if (role !== "job-seeker" && role !== "employer") {
           setStatus("error");
           return;
         }
 
-        // Redirect users to their correct dashboard.
-        if (result.role !== expectedRole) {
+        if (role !== expectedRole) {
           router.replace(
-            result.role === "employer"
+            role === "employer"
               ? "/dashboard/employer"
               : "/dashboard/job-seeker",
           );
@@ -136,7 +125,6 @@ export default function DashboardGuard({
           return;
         }
 
-        // Authentication and role verification succeeded.
         setStatus("ready");
       } catch {
         if (!controller.signal.aborted) {
@@ -152,12 +140,14 @@ export default function DashboardGuard({
     };
   }, [expectedRole, router, retryCount]);
 
-  // Loading state.
   if (status === "checking") {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#0E0B1D] px-5 text-white">
         <div className="text-center">
-          <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-[#5A3B8C] border-t-[#C9C2E3]" />
+          <div
+            aria-hidden="true"
+            className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-[#5A3B8C] border-t-[#C9C2E3]"
+          />
 
           <p className="mt-5 text-sm text-[#C9C2E3]">
             Verifying your HireLoop account...
@@ -167,7 +157,6 @@ export default function DashboardGuard({
     );
   }
 
-  // Profile onboarding is incomplete.
   if (status === "incomplete") {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#0E0B1D] px-5 text-white">
@@ -197,7 +186,6 @@ export default function DashboardGuard({
     );
   }
 
-  // Verification failed.
   if (status === "error") {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#0E0B1D] px-5 text-white">
@@ -226,6 +214,5 @@ export default function DashboardGuard({
     );
   }
 
-  // Only render protected dashboard content after verification.
   return <>{children}</>;
 }
