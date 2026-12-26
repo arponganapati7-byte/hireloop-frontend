@@ -136,7 +136,7 @@ export default function AudienceCards() {
               label: "Create employer account",
             }}
             secondary={{
-              href: loginHref("employer", "/employer/jobs/new"),
+              href: loginHref("employer", "/dashboard/employer/jobs/new"),
               label: "Log in to post a job",
             }}
             note="Employers can only see and manage their own listings and applicants."

@@ -7,13 +7,12 @@ import {
   MapPin,
 } from "lucide-react";
 import type { Job } from "@/types/job";
-import { loginHref } from "@/lib/auth-redirect";
 
 type JobCardProps = {
   job: Job;
   /**
    * "featured": compact homepage card linking to /jobs.
-   * "listing": full card for /jobs with an Apply action that requires login.
+   * "listing": full card for /jobs linking to /jobs/[id].
    */
   variant?: "featured" | "listing";
 };
@@ -98,16 +97,16 @@ export default function JobCard({ job, variant = "listing" }: JobCardProps) {
       ) : (
         <div className="mt-auto pt-7">
           <Link
-            href={loginHref("job-seeker", `/jobs/${job.id}`)}
+            href={`/jobs/${job.id}`}
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#8B7CC7] to-[#5A3B8C] py-3.5 text-sm font-semibold shadow-lg shadow-[#5A3B8C]/20 transition hover:-translate-y-0.5 hover:brightness-110"
           >
-            Apply now
+            View &amp; apply
             <ArrowUpRight size={17} />
           </Link>
 
           <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-[#77718D]">
             <Lock size={12} />
-            Log in as a job seeker to apply
+            Sign in as a job seeker to apply
           </p>
         </div>
       )}
